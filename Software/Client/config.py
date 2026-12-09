@@ -1,5 +1,5 @@
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 import os
 import logging
@@ -18,14 +18,8 @@ def default_config_path() -> Path:
 @dataclass(frozen=True)
 class DeviceCfg:
     device_id: str
-
-@dataclass(frozen=True)
-class AirtableCfg:
-    airtable_api_key: str | None = None
-
-@dataclass(frozen=True)
-class GDriveCfg:
-    fridge_gdrive_credentials: str | None = None
+    fridge_tempsensor_id: str
+    freezer_tempsensor_id: str
 
 
 @dataclass(frozen=True)
@@ -35,7 +29,7 @@ class MqttCfg:
     data_topic: str
     #alert_topic: str
     username: str
-    password: str
+    password: str = field(repr=False)
 
 
 @dataclass(frozen=True)
@@ -46,8 +40,6 @@ class AppCfg:
 @dataclass(frozen=True)
 class Settings:
     device: DeviceCfg
-    airtable: AirtableCfg
-    gdrive: GDriveCfg
     mqtt: MqttCfg
     app: AppCfg
     threshold: ThresholdCfg
@@ -61,9 +53,11 @@ class ThresholdCfg:
 
 
 def load_settings() -> Settings:
-    device_config = DeviceCfg(os.environ["FRIDGE_DEVICE_ID"])
-    airtable_config = AirtableCfg(os.environ["AIRTABLE_API_KEY"])
-    gdrive_config = GDriveCfg(os.environ["FRIDGE_GDRIVE_CREDENTIALS"])
+    device_config = DeviceCfg(
+        device_id=os.environ["FRIDGE_DEVICE_ID"],
+        fridge_tempsensor_id=os.environ["FRIDGE_TEMPSENSOR_ID"],
+        freezer_tempsensor_id=os.environ["FREEZER_TEMPSENSOR_ID"],
+    )
     mqtt_config = MqttCfg(
         broker=os.environ["MQTT_BROKER"],
         port=int(os.environ["MQTT_PORT"]),
@@ -84,8 +78,6 @@ def load_settings() -> Settings:
 
     settings = Settings(
         device=device_config,
-        airtable=airtable_config,
-        gdrive=gdrive_config,
         mqtt=mqtt_config,
         app=app_config,
         threshold=threshold_config
